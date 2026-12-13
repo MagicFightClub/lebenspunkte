@@ -122,9 +122,9 @@ function wischBild(F,z,ev){let l=$('#faden');felder.forEach(Q=>Q.f.classList.tog
 function angriffArt(art){const x=angriff,p=S.sp[x.a],s=art==='cb'?'2':'',c=art[0]==='c';x.art=art;x.ll=c&&S.opt.cmdx&&!!p['ll'+s];x.inf=c&&S.opt.cmdx&&!!p['inf'+s];x.nimm=c;if(c)x.alle=false}
 function angriffAuf(a,z){aktiv=null;angriff={a,z,n:'',alle:false,plus:0};angriffArt(S.opt.cmd?'c':'n');neu()}
 const angriffZiele=()=>angriff.alle?felder.filter(F=>F.i!==angriff.a&&lebt(F.i)).map(F=>F.i):[angriff.z],beute=()=>Object.keys(EINMAL).filter(k=>S.g.e[k]===angriff.z);
-function angriffTun(){const x=angriff,g=S.g,n=parseInt(x.n||'0');if(!n)return;const Z=angriffZiele(),N=beute();merke();let plus=0;for(const i of Z){if(x.art[0]==='c'){const k=x.a+(x.art==='cb'?'b':'');cmdSchaden(i,k,(g.c[i][k]||0)+n,{ll:x.ll,inf:x.inf});continue}
+function angriffTun(){const x=angriff,g=S.g,n=parseInt(x.n||'0');if(!n)return;const Z=angriffZiele(),N=beute(),alt=Z.map(i=>g.l[i]);merke();let plus=0;for(const i of Z){if(x.art[0]==='c'){const k=x.a+(x.art==='cb'?'b':'');cmdSchaden(i,k,(g.c[i][k]||0)+n,{ll:x.ll,inf:x.inf});continue}
   const gift=x.art==='g'||x.inf,ll=x.art==='n'&&x.ll;if(gift){S.opt.gift=true;g.z[i].gift=(g.z[i].gift||0)+n}else{g.l[i]-=n;zeigDelta(felder[i],-n)}if(ll){g.l[x.a]+=n;plus+=n}notiz('d',i,n,x.a+(ll?'L':'')+(gift?'G':''))}
- if(plus)zeigDelta(felder[x.a],plus);if(x.nimm&&x.art!=='g')for(const k of N){g.e[k]=x.a;notiz('m',x.a,1,k)}angriff=null;neu()}
+ if(plus)zeigDelta(felder[x.a],plus);if(x.nimm&&x.art!=='g')for(const k of N){g.e[k]=x.a;notiz('m',x.a,1,k)}angriff=null;if(S.opt.effekt)Z.forEach((i,j)=>treffer(felder[i],alt[j],n,x.art==='g'||x.inf,x.art[0]==='c'));neu()}
 // Zahl schickt sofort ab; "10+X" sammelt Zehner und wartet 5 s auf die letzte Ziffer, dann drueckt sich die 0 von selbst
 const WARTEN=5000;let angriffT=0;
 function angriffWarten(){const x=angriff;clearTimeout(angriffT);if(!x||!x.plus)return;x.seit=Date.now();angriffT=setTimeout(()=>{if(angriff!==x)return;x.null0=true;neu();angriffT=setTimeout(()=>{if(angriff===x)angriffZahl(0)},450)},WARTEN)}
@@ -145,3 +145,11 @@ function wuerfelMenu(s){const W=S.wuerfel=S.wuerfel||{s:20,n:1};if(s)W.s=s;const
 // ---------- Bedienungsanleitung ----------
 function anleitung(zur){const k=karte(T('Bedienungsanleitung'),zur);for(const[t,x]of ANLEITUNG[S.lang]){ueb(k,t);const l=el('ul','anl');x.forEach(s=>l.append(el('li','',s)));k.append(l)}ueb(k,'');if(S.anlWeg)knoepfe(k,[[T('Schließen'),zur,'an'],[T('Wieder im Menü zeigen'),()=>{S.anlWeg=false;sichern();menu()}]]);
  else{knoepfe(k,[[T('Schließen'),zur,'an'],[T('Für immer ausblenden'),()=>{S.anlWeg=true;sichern();menu()}]]);k.append(el('p','leise',T('Ausgeblendet findest du sie weiterhin ganz unten in „Spiel einrichten“.')))}}
+// ---------- Treffer-Effekt: 1/4 s alter Stand, dann "-X", zusammen hoechstens 1 s ----------
+function treffer(F,alt,n,gift,cmd){if(!F)return;F.f.querySelectorAll('.blitz').forEach(e=>e.remove());F.n.querySelectorAll('.treffer').forEach(e=>e.remove());clearTimeout(F.dt);F.dw=0;F.n.querySelector('.delta').classList.remove('da');
+ if(!gift){F.alt=alt;F.altBis=Date.now()+230;setTimeout(()=>{F.altBis=0;neu();const z=F.n.querySelector('.zahl');z.classList.add('ruck');setTimeout(()=>z.classList.remove('ruck'),320)},235)}
+ const e=el('div','treffer'+(gift?' gift':''),(gift?'+':'−')+n+(gift?svg('gift'):''));e.style.fontSize=Math.max(40,F.gr*.72)+'px';F.n.append(e);let b=null;if(gift||cmd){b=el('div','blitz'+(gift?' gift':''));F.f.append(b)}setTimeout(()=>{e.remove();if(b)b.remove()},1000)}
+// ---------- Plus ueber und Minus unter der Zahl, gleicher Abstand ----------
+const ziffer=(()=>{let r;return()=>{if(r)return r;const c=document.createElement('canvas').getContext('2d');c.font='800 100px -apple-system,"SF Pro Rounded","Segoe UI",system-ui,sans-serif';const m=c.measureText('0'),b=(m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/200;return r=b>0?{o:m.actualBoundingBoxAscent/100-b,u:b+m.actualBoundingBoxDescent/100}:{o:.36,u:.36}}})();
+function zeichenLegen(F,n){const q=ziffer(),o=F.v/2-F.gr*q.o,u=F.v/2+F.gr*q.u,kl=F.w<340||F.mitt&&F.v<240,g=kl?18:26,ab=kl?(F.mitt?3:5):8,balken=ab+(kl?6.5:10),h=kl?5:6;F.f.classList.toggle('kl',kl);F.py=o-ab-g/2;F.my2=u+balken+h/2;F.zb=g/2;n.querySelector('.pl').style.top=o-ab-g+'px';n.querySelector('.min').style.top=u+balken+'px';
+ F.unten=F.my2+h/2+3>F.v-(F.w<340?44:57);const y=Math.max(F.mitt?40:4,o-30)+'px';n.querySelector('.hinweis').style.top=n.querySelector('.beginn').style.top=y}
