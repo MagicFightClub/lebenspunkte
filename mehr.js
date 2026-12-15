@@ -7,12 +7,12 @@ const plusMinus=d=>(d<0?'−':'+')+Math.abs(d);
 function notiz(a,i,d,k){const g=S.g,L=g.log=g.log||[],t=Date.now(),z=L[L.length-1],l=g.l.slice(0,S.n);
  if(z&&'lczasd'.includes(a)&&z.a===a&&z.i===i&&z.k===k&&t-z.t<3000&&(z.d<0)===(d<0)){z.d+=d;z.t=t;z.l=l;return}
  L.push({t,a,i,d,k,l});if(L.length>500)L.shift()}
-const gespielt=()=>(S.g.log||[]).some(e=>'lcasxd'.includes(e.a));
+const gespielt=()=>(S.g.log||[]).some(e=>'lcasxdg'.includes(e.a));
 function satz(e){const n=i=>nam(i),p=plusMinus(e.d);switch(e.a){
  case'l':return`${n(e.i)} ${p}`;case'x':{const m=/^auf (\d+) gesetzt$/.exec(e.k);return`${n(e.i)} ${m?T('auf {0} gesetzt',m[1]):T(e.k)} (${p})`}
  case'c':return e.d>0?T('{0} −{1} durch {2}',n(e.i),e.d,n(parseInt(e.k))+(/b$/.test(e.k)?' (Partner)':'')):T('{0}: Schaden von {1} um {2} verringert',n(e.i),n(parseInt(e.k)),-e.d);
  case'd':return T(/G/.test(e.k)?'{0}: Gift +{1} durch {2}':'{0} −{1} durch {2}',n(e.i),e.d,n(parseInt(e.k))+(/L/.test(e.k)?' (Lifelink)':''));
- case'z':return`${n(e.i)}: ${T(ZAEHLER[e.k]).replace(/ \(.*/,'')} ${p}`;case'a':return T('Alle −{0}',e.d);case's':return T('{0}, alle anderen −{1}',`${n(e.i)} ${p}`,e.k);
+ case'z':return`${n(e.i)}: ${T(ZAEHLER[e.k]).replace(/ \(.*/,'')} ${p}`;case'a':return T('Alle −{0}',e.d);case's':return T('{0}, alle anderen −{1}',`${n(e.i)} ${p}`,e.k);case'g':return T('{0}: jeder Gegner −1',n(e.i));
  case'm':{const s=`${n(e.i)}: ${e.k==='segen'?'City’s Blessing':EINMAL[e.k]}`;return e.d?s:T('{0} verloren',s)}case't':return e.k==='tag'?T('Es wird Tag'):T('Es wird Nacht');case'e':return T('Neue Ebene: {0}',e.k);case'r':return T('Runde {0} – {1}',e.d,n(e.i))}return''}
 function verlaufMenu(){const k=karte(T('Verlauf'),menu),L=S.g.log||[];if(!L.length){k.append(el('p','leise',T('Noch nichts passiert.')));return}
  const t0=L[0].t;if(L.some(e=>e.a!=='r'))kurve(k,L);
