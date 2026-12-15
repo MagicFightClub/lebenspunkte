@@ -47,7 +47,7 @@ function tipp(F,v){const i=F.i,g=S.g;
  merke('l'+i);g.l[i]+=v;zeigDelta(F,v);notiz('l',i,v);neu()}
 function zeigDelta(F,d){clearTimeout(F.dt);F.dw+=d;const e=F.n.querySelector('.delta');e.textContent=(F.dw>0?'+':'−')+Math.abs(F.dw);e.classList.toggle('da',F.dw!==0);const z=F.n.querySelector('.zahl');e.style.left=F.w/2+Math.max(46,String(S.g.l[F.i]).length*F.gr*.31)+8+'px';F.dt=setTimeout(()=>{F.dw=0;e.classList.remove('da')},1800)}
 function waehle(a){if(aktiv&&aktiv.art===a.art&&aktiv.i===a.i&&aktiv.k===a.k&&a.art==='c')aktiv=null;else aktiv=a;anhalten();neu()}
-function anhalten(){clearTimeout(aktivT);if(aktiv)aktivT=setTimeout(()=>{aktiv=null;neu()},4500)}
+function anhalten(){clearTimeout(aktivT);if(aktiv)aktivT=setTimeout(()=>{aktiv=null;neu()},2250)}
 const druck=(e,f)=>e.addEventListener('click',ev=>{ev.stopPropagation();f(ev)});
 const DOM=S.dom=S.dom||{},rgbHsl=(r,g,b)=>{r/=255;g/=255;b/=255;const x=Math.max(r,g,b),n=Math.min(r,g,b),d=x-n,l=(x+n)/2;let h=0;if(d)h=x===r?((g-b)/d+6)%6:x===g?(b-r)/d+2:(r-g)/d+4;return[h*60,d?d/(1-Math.abs(2*l-1)):0,l]},hexHsl=h=>rgbHsl(...[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
 async function dominant(k){if(DOM[k]||dominant[k])return;dominant[k]=1;try{const i=new Image();i.crossOrigin='anonymous';i.src=URLS[k];await i.decode();const c=el('canvas');c.width=c.height=48;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0,48,48);const d=x.getImageData(0,0,48,48).data,T=Array.from({length:24},()=>[0,0,0,0]);let n=0,grau=0;for(let p=0;p<d.length;p+=4){const[h,s,l]=rgbHsl(d[p],d[p+1],d[p+2]),g=s*(1-Math.abs(2*l-1));n++;grau+=l;if(g<.1)continue;const t=T[Math.floor(h/15)%24];t[0]+=g;t[1]+=h*g;t[2]+=s*g;t[3]+=l*g}
