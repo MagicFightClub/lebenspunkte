@@ -118,14 +118,19 @@ function sicherungBlock(k){ueb(k,T('Sicherung'));const z=t=>toastKarte(k,t);knoe
 // ---------- Angriff: vom eigenen Feld zu einem Gegner wischen ----------
 let angriff=null;
 const feldBei=(x,y,ohne)=>felder.find(F=>{if(F.i===ohne)return false;const r=F.f.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom})||null;
-// Angriffs-Pfeil beim Wischen (15.12.): gebogener Pfeil in Spielerfarbe mit Lauflicht, Spitze pulsiert über einem Ziel
+// Angriffs-Pfeil beim Wischen (15.12., 2. Fassung): breiter, gebogener Comic-Pfeil in Spielerfarbe –
+// gefüllte Form, die zur Spitze hin breiter wird, dicke leicht unruhige Kontur (Skizzen-Doppellinie), Glanzstreifen, dunkle 3D-Kante; pulsiert über einem Ziel
 function wischBild(F,z,ev){let s=$('#faden');felder.forEach(Q=>Q.f.classList.toggle('getroffen',!!(ev&&z.ziel===Q)));if(!ev){if(s)s.remove();return}
- if(!s){s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='faden';s.innerHTML='<path class="u"/><path class="k"/><path class="f"/><circle class="st" r="7"/><polygon class="sp"/>';document.body.append(s)}
- const x0=z.x,y0=z.y,x1=ev.clientX,y1=ev.clientY,L=Math.hypot(x1-x0,y1-y0)||1,b=Math.min(L*.22,90),cx=(x0+x1)/2-(y1-y0)/L*b,cy=(y0+y1)/2+(x1-x0)/L*b;
- let tx=x1-cx,ty=y1-cy;const t=Math.hypot(tx,ty)||1;tx/=t;ty/=t;const h=Math.min(46,L*.38),w=h*.68,bx=x1-tx*h*.85,by=y1-ty*h*.85,d=`M${x0} ${y0}Q${cx} ${cy} ${bx} ${by}`;
- s.querySelectorAll('path').forEach(p=>p.setAttribute('d',d));const c=s.querySelector('.st');c.setAttribute('cx',x0);c.setAttribute('cy',y0);
- s.querySelector('.sp').setAttribute('points',`${x1},${y1} ${x1-tx*h-ty*w},${y1-ty*h+tx*w} ${x1-tx*h*.72},${y1-ty*h*.72} ${x1-tx*h+ty*w},${y1-ty*h-tx*w}`);
- s.style.setProperty('--c',F.sf||S.sp[F.i].farbe);s.classList.toggle('anvisiert',!!z.ziel)}
+ if(!s){s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='faden';s.innerHTML='<g class="g"><path class="sch"/><path class="kor"/><path class="gl"/><path class="ra"/><path class="ra2"/></g>';document.body.append(s)}
+ const x0=z.x,y0=z.y,x1=ev.clientX,y1=ev.clientY,L=Math.hypot(x1-x0,y1-y0)||1,b=Math.min(L*.2,80),cx=(x0+x1)/2-(y1-y0)/L*b,cy=(y0+y1)/2+(x1-x0)/L*b;
+ const P=t=>[(1-t)*(1-t)*x0+2*(1-t)*t*cx+t*t*x1,(1-t)*(1-t)*y0+2*(1-t)*t*cy+t*t*y1],N=t=>{const dx=2*(1-t)*(cx-x0)+2*t*(x1-cx),dy=2*(1-t)*(cy-y0)+2*t*(y1-cy),l=Math.hypot(dx,dy)||1;return[-dy/l,dx/l,dx/l,dy/l]};
+ const H=Math.min(72,L*.45),tb=Math.max(.08,1-H/(L*1.06)),ws=Math.min(19,5+L*.04),wh=ws*2.2,w=t=>(ws*.42+ws*.62*t/tb)*(1+.07*Math.sin(t*29)+.05*Math.sin(t*11+1)),f=v=>v.toFixed(1);
+ const li=[],re=[],gl=[],m=N(tb*.5),sg=(m[0]*-.6+m[1]*-.8)>0?1:-1;
+ for(let k=0;k<=22;k++){const t=tb*k/22,p=P(t),n=N(t),r=w(t);li.push([p[0]+n[0]*r,p[1]+n[1]*r]);re.push([p[0]-n[0]*r,p[1]-n[1]*r]);if(t>tb*.1&&t<tb*.9)gl.push([p[0]+sg*n[0]*r*.5,p[1]+sg*n[1]*r*.5])}
+ const B=P(tb),n=N(tb),hb=[B[0]-n[2]*H*.14,B[1]-n[3]*H*.14],W1=[hb[0]+n[0]*wh,hb[1]+n[1]*wh],W2=[hb[0]-n[0]*wh,hb[1]-n[1]*wh];
+ const pk=a=>a.map(q=>f(q[0])+' '+f(q[1])).join('L'),d='M'+pk(li)+'L'+pk([W1,[x1,y1],W2])+'L'+pk(re.reverse())+'Z';
+ for(const c of['sch','kor','ra','ra2'])s.querySelector('.'+c).setAttribute('d',d);s.querySelector('.gl').setAttribute('d',gl.length>1?'M'+pk(gl):'');
+ const g=s.querySelector('.g');g.style.transformOrigin=`${f(x1)}px ${f(y1)}px`;s.style.setProperty('--c',F.sf||S.sp[F.i].farbe);s.classList.toggle('anvisiert',!!z.ziel)}
 function angriffArt(art){const x=angriff,p=S.sp[x.a],s=art==='cb'?'2':'',c=art[0]==='c';x.art=art;x.ll=c&&S.opt.cmdx&&!!p['ll'+s];x.inf=c&&S.opt.cmdx&&!!p['inf'+s];x.nimm=c;if(c)x.alle=false}
 function angriffAuf(a,z){aktiv=null;angriff={a,z,n:'',alle:false,plus:0};angriffArt(S.opt.cmd?'c':'n');neu()}
 const angriffZiele=()=>angriff.alle?felder.filter(F=>F.i!==angriff.a&&lebt(F.i)).map(F=>F.i):[angriff.z],beute=()=>Object.keys(EINMAL).filter(k=>S.g.e[k]===angriff.z);
