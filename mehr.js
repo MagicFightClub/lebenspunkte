@@ -118,7 +118,14 @@ function sicherungBlock(k){ueb(k,T('Sicherung'));const z=t=>toastKarte(k,t);knoe
 // ---------- Angriff: vom eigenen Feld zu einem Gegner wischen ----------
 let angriff=null;
 const feldBei=(x,y,ohne)=>felder.find(F=>{if(F.i===ohne)return false;const r=F.f.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom})||null;
-function wischBild(F,z,ev){let l=$('#faden');felder.forEach(Q=>Q.f.classList.toggle('getroffen',!!(ev&&z.ziel===Q)));if(!ev){if(l)l.remove();return}if(!l){l=el('div');l.id='faden';document.body.append(l)}const dx=ev.clientX-z.x,dy=ev.clientY-z.y;l.style.cssText=`left:${z.x}px;top:${z.y}px;width:${Math.hypot(dx,dy)}px;transform:rotate(${Math.atan2(dy,dx)}rad);background:${F.sf||S.sp[F.i].farbe}`}
+// Angriffs-Pfeil beim Wischen (15.12.): gebogener Pfeil in Spielerfarbe mit Lauflicht, Spitze pulsiert über einem Ziel
+function wischBild(F,z,ev){let s=$('#faden');felder.forEach(Q=>Q.f.classList.toggle('getroffen',!!(ev&&z.ziel===Q)));if(!ev){if(s)s.remove();return}
+ if(!s){s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='faden';s.innerHTML='<path class="u"/><path class="k"/><path class="f"/><circle class="st" r="7"/><polygon class="sp"/>';document.body.append(s)}
+ const x0=z.x,y0=z.y,x1=ev.clientX,y1=ev.clientY,L=Math.hypot(x1-x0,y1-y0)||1,b=Math.min(L*.22,90),cx=(x0+x1)/2-(y1-y0)/L*b,cy=(y0+y1)/2+(x1-x0)/L*b;
+ let tx=x1-cx,ty=y1-cy;const t=Math.hypot(tx,ty)||1;tx/=t;ty/=t;const h=Math.min(46,L*.38),w=h*.68,bx=x1-tx*h*.85,by=y1-ty*h*.85,d=`M${x0} ${y0}Q${cx} ${cy} ${bx} ${by}`;
+ s.querySelectorAll('path').forEach(p=>p.setAttribute('d',d));const c=s.querySelector('.st');c.setAttribute('cx',x0);c.setAttribute('cy',y0);
+ s.querySelector('.sp').setAttribute('points',`${x1},${y1} ${x1-tx*h-ty*w},${y1-ty*h+tx*w} ${x1-tx*h*.72},${y1-ty*h*.72} ${x1-tx*h+ty*w},${y1-ty*h-tx*w}`);
+ s.style.setProperty('--c',F.sf||S.sp[F.i].farbe);s.classList.toggle('anvisiert',!!z.ziel)}
 function angriffArt(art){const x=angriff,p=S.sp[x.a],s=art==='cb'?'2':'',c=art[0]==='c';x.art=art;x.ll=c&&S.opt.cmdx&&!!p['ll'+s];x.inf=c&&S.opt.cmdx&&!!p['inf'+s];x.nimm=c;if(c)x.alle=false}
 function angriffAuf(a,z){aktiv=null;angriff={a,z,n:'',alle:false,plus:0};angriffArt(S.opt.cmd?'c':'n');neu()}
 const angriffZiele=()=>angriff.alle?felder.filter(F=>F.i!==angriff.a&&lebt(F.i)).map(F=>F.i):[angriff.z],beute=()=>Object.keys(EINMAL).filter(k=>S.g.e[k]===angriff.z);
