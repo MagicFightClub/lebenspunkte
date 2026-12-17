@@ -93,3 +93,16 @@ button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:p
 @media(prefers-reduced-motion:reduce){.treffer{animation-name:sanft}.zahl.ruck{animation:none}@keyframes sanft{0%,100%{opacity:0;transform:translate(-50%,-50%)}30%,70%{opacity:1;transform:translate(-50%,-50%)}}}
 .pad.plus{top:0;bottom:auto}.pad.minus{top:auto;bottom:0}.feld .zeichen.pl,.feld .zeichen.min{left:50%;bottom:auto;display:block}.kl .zeichen.pl{width:18px;height:18px}.kl .zeichen.pl::before{top:6.5px;height:5px}.kl .zeichen.pl::after{left:6.5px;width:5px}.kl .zeichen.min{width:18px;height:5px}
 .feld.ko .zeichen.pl,.feld.start .zeichen.pl,.feld.ziel .zeichen.pl,.feld .zeichen.pl:has(~.nichttot.untot){display:none}
+/* Dungeon / Initiative */
+.gross .dgh{font-size:15px;font-weight:600;opacity:.85;text-align:center;padding:2px 6px;line-height:1.25}.dgh b{font-weight:800;color:#ffd98a}
+.dgkarte{position:relative;flex:1;min-height:0;margin:0 4px}.dgkarte .linien{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.linien path{fill:none;stroke:rgba(255,255,255,.16);stroke-width:2;stroke-dasharray:5 5}.linien path.weg{stroke:#f0b54a;stroke-width:4;stroke-dasharray:none;filter:drop-shadow(0 0 4px rgba(240,181,74,.7))}.linien path.kann{stroke:rgba(255,255,255,.75);stroke-width:2.5;stroke-dasharray:6 5;animation:dglauf 1s linear infinite}
+@keyframes dglauf{to{stroke-dashoffset:-11}}
+.raum{position:absolute;border-radius:13px;background:#1d1d24;border:1.5px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;padding:4px 9px;overflow:hidden;line-height:1.18;color:#fff;opacity:.5}
+.raum b{font-weight:800;letter-spacing:.01em}.raum span{opacity:.82;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden}
+.raum.war{opacity:.85;background:#2e2717;border-color:rgba(240,181,74,.55)}
+.raum.hier{opacity:1;background:linear-gradient(160deg,#7a5a1c,#3b2b10);border:2px solid #ffcf6a;box-shadow:0 0 20px rgba(255,190,80,.5)}
+.raum.kann{opacity:1;background:#2b2b35;border:2px solid #fff;animation:dgpuls 1.6s ease-in-out infinite}.raum.kann:active{background:#45455a}
+@keyframes dgpuls{50%{box-shadow:0 0 0 4px rgba(255,255,255,.22),0 0 24px rgba(255,255,255,.3)}}
+.dgfuss{display:flex;align-items:center;gap:10px;padding:2px 4px}.dgfuss span{flex:1;font-size:14px;opacity:.65}.dgfuss button{height:44px;padding:0 18px;border-radius:22px;background:#34343c;font-size:15px;font-weight:700}
+.dgw{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9px;min-height:0}.dgk{border-radius:16px;background:linear-gradient(160deg,#33302a,#1f1d1a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px;text-align:center;border:1.5px solid rgba(255,255,255,.1)}.dgk svg{width:30px;height:30px;fill:#e2b25c}.dgk b{font-size:17px;font-weight:800;line-height:1.15}.dgk span{font-size:13px;opacity:.65}.dgk.unter{background:linear-gradient(160deg,#3d2c55,#1f1730)}.dgk.unter svg{fill:#c9a6ff}.dgk.kann{border:2px solid #fff;animation:dgpuls 1.6s ease-in-out infinite}

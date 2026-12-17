@@ -1,6 +1,9 @@
 'use strict';
 // Texte: im Programm steht immer der deutsche Text, hier die englische Fassung dazu. {0}, {1} ... sind Platzhalter.
 const EN={
+'nimmt man sie, geht es in die Undercity; lange drücken auf das Symbol zeigt sie':'taking it ventures into Undercity; hold its icon to show it','Dungeon (Venture)':'Dungeon (venture)','Symbol erscheint, sobald ein Dungeon betreten ist':'icon appears once you enter a dungeon','Initiative, lange drücken: Undercity':'Initiative, hold: Undercity',
+'{0} betritt {1}':'{0} enters {1}','{0}: {1} abgeschlossen':'{0}: {1} completed','Initiative: nächsten Raum antippen':'Initiative: tap the next room','Initiative: Undercity betreten':'Initiative: entered Undercity','Zugbeginn mit Initiative: nächsten Raum antippen':'Upkeep with the initiative: tap the next room','Zugbeginn mit Initiative: Undercity betreten':'Upkeep with the initiative: entered Undercity',
+'Rückgängig':'Undo','Abgeschlossene Dungeons: {0}':'Completed dungeons: {0}','Welchen Dungeon betrittst du?':'Which dungeon do you venture into?','nur mit Initiative':'only with the initiative','{0} Räume':'{0} rooms','Zurück':'Back','Abgeschlossen ✓':'Completed ✓','Weitergehen: nächsten Raum antippen':'Venture: tap the next room','Neuer Dungeon':'New dungeon','Weiter in {0}':'Venture into {0}',
 'Gift (Poison)':'Poison','Gift':'Poison','Commander-Steuer':'Commander Tax','Energie':'Energy','Erfahrung':'Experience','Strahlung (Rad)':'Rad','Misc.':'Misc.',
 '★ beginnt':'★ starts','Commander-Schaden':'Commander damage','„Not dead yet“ aufheben':'Undo “Not dead yet”','Commander von {0}':'Commander of {0}','{0}, lange drücken: Namen eintragen':'{0}, hold to enter names',
 'Alle anderen −1, ich +':'Everyone else −1, me +','Alle anderen −1, ich + Anzahl der Gegner':'Everyone else −1, me + number of opponents','Alle anderen −1, ich +1':'Everyone else −1, me +1',

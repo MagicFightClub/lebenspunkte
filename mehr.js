@@ -13,7 +13,7 @@ function satz(e){const n=i=>nam(i),p=plusMinus(e.d);switch(e.a){
  case'c':return e.d>0?T('{0} −{1} durch {2}',n(e.i),e.d,n(parseInt(e.k))+(/b$/.test(e.k)?' (Partner)':'')):T('{0}: Schaden von {1} um {2} verringert',n(e.i),n(parseInt(e.k)),-e.d);
  case'd':return T(/G/.test(e.k)?'{0}: Gift +{1} durch {2}':'{0} −{1} durch {2}',n(e.i),e.d,n(parseInt(e.k))+(/L/.test(e.k)?' (Lifelink)':''));
  case'z':return`${n(e.i)}: ${T(ZAEHLER[e.k]).replace(/ \(.*/,'')} ${p}`;case'a':return T('Alle −{0}',e.d);case's':return T('{0}, alle anderen −{1}',`${n(e.i)} ${p}`,e.k);case'g':return T('{0}: jeder Gegner −1',n(e.i));
- case'm':{const s=`${n(e.i)}: ${e.k==='segen'?'City’s Blessing':EINMAL[e.k]}`;return e.d?s:T('{0} verloren',s)}case't':return e.k==='tag'?T('Es wird Tag'):T('Es wird Nacht');case'e':return T('Neue Ebene: {0}',e.k);case'r':return T('Runde {0} – {1}',e.d,n(e.i))}return''}
+ case'm':{const s=`${n(e.i)}: ${e.k==='segen'?'City’s Blessing':EINMAL[e.k]}`;return e.d?s:T('{0} verloren',s)}case't':return e.k==='tag'?T('Es wird Tag'):T('Es wird Nacht');case'e':return T('Neue Ebene: {0}',e.k);case'r':return T('Runde {0} – {1}',e.d,n(e.i));case'v':return T('{0} betritt {1}',n(e.i),e.k)}return''}
 function verlaufMenu(){const k=karte(T('Verlauf'),menu),L=S.g.log||[];if(!L.length){k.append(el('p','leise',T('Noch nichts passiert.')));return}
  const t0=L[0].t;if(L.some(e=>e.a!=='r'))kurve(k,L);
  ueb(k,T('Was passiert ist'));L.slice(-200).reverse().forEach(e=>{const z=el('div',e.a==='r'?'ereignis runde':'ereignis','<small>'+uhrText(Math.round((e.t-t0)/1000))+'</small><span>'+esc(satz(e))+'</span>'+('lcsxd'.includes(e.a)&&e.l[e.i]!==undefined?'<b>'+e.l[e.i]+'</b>':''));k.append(z)})}
@@ -35,7 +35,7 @@ let gewarnt=0,ton=null;
 const zugSek=()=>{const z=S.g.zug;return!z?0:z.pause!=null?z.pause:Math.max(0,Math.floor((Date.now()-z.t)/1000))},zugDa=()=>S.opt.zug&&S.g.zug&&S.g.st==null;
 function zugStart(i){S.g.zug={wer:i,start:i,runde:1,t:Date.now(),ges:Array(6).fill(0)};notiz('r',i,1)}
 function zugBuchen(){const z=S.g.zug;z.ges[z.wer]+=zugSek();z.t=Date.now();delete z.pause;S.g.storm=0;if(S.g.eb)S.g.eb.w=0}
-function zugWeiter(){const z=S.g.zug;if(!z)return;merke();zugBuchen();let x=z.wer;for(let k=0;k<S.n;k++){x=(x+1)%S.n;if(x===z.start)z.runde++;if(lebt(x))break}z.wer=x;notiz('r',x,z.runde);neu()}
+function zugWeiter(){const z=S.g.zug;if(!z)return;merke();zugBuchen();let x=z.wer;for(let k=0;k<S.n;k++){x=(x+1)%S.n;if(x===z.start)z.runde++;if(lebt(x))break}z.wer=x;notiz('r',x,z.runde);if(S.opt.ini&&S.g.e.ini===x){gross=null;dung={i:x,ini:1,hin:T('Zugbeginn mit Initiative: nächsten Raum antippen')};const s=dgVon(x);if(!s.d||dgFertig(s)){dung.hin=T('Zugbeginn mit Initiative: Undercity betreten');betreten(x,'unter','a',1);return}}neu()}
 function zugText(){const z=S.g.zug;return S.opt.zeit?`R${z.runde} · ${z.pause!=null?T('Pause'):uhrText(zugSek())}`:T('Runde {0}',z.runde)}
 function zugPause(){const z=S.g.zug;if(z.pause!=null){z.t=Date.now()-z.pause*1000;delete z.pause}else z.pause=zugSek()}
 function zugMenu(zur){aktiv=null;const g=S.g,z=g.zug,k=karte(z?T('Runde {0}',z.runde):T('Wer ist dran?'),typeof zur==='function'?zur:null),noch=()=>zugMenu(zur);
@@ -165,3 +165,48 @@ function treffer(F,alt,n,gift,cmd){if(!F)return;F.f.querySelectorAll('.blitz').f
 const ziffer=(()=>{let r;return()=>{if(r)return r;const c=document.createElement('canvas').getContext('2d');c.font='800 100px -apple-system,"SF Pro Rounded","Segoe UI",system-ui,sans-serif';const m=c.measureText('0'),b=(m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/200;return r=b>0?{o:m.actualBoundingBoxAscent/100-b,u:b+m.actualBoundingBoxDescent/100}:{o:.36,u:.36}}})();
 function zeichenLegen(F,n){const q=ziffer(),o=F.v/2-F.gr*q.o,u=F.v/2+F.gr*q.u,kl=F.w<340||F.mitt&&F.v<240,g=kl?18:26,ab=kl?(F.mitt?3:5):8,balken=ab+(kl?6.5:10),h=kl?5:6;F.f.classList.toggle('kl',kl);F.py=o-ab-g/2;F.my2=u+balken+h/2;F.zb=g/2;n.querySelector('.pl').style.top=o-ab-g+'px';n.querySelector('.min').style.top=u+balken+'px';
  F.unten=F.my2+h/2+3>F.v-(F.w<340?44:57);const y=Math.max(F.mitt?40:4,o-30)+'px';n.querySelector('.hinweis').style.top=n.querySelector('.beginn').style.top=y}
+// ---------- Dungeons (Venture into the Dungeon) und Initiative ----------
+// Räume je Reihe: [Kennung, Name, deutsch, englisch, Kennungen der nächsten Räume]
+const DUNGEONS={
+ mine:{n:'Lost Mine of Phandelver',r:[
+  [['a','Cave Entrance','Hellsicht 1.','Scry 1.','bc']],
+  [['b','Goblin Lair','Erzeuge einen 1/1 roten Goblin.','Create a 1/1 red Goblin creature token.','de'],['c','Mine Tunnels','Erzeuge einen Schatz.','Create a Treasure token.','ef']],
+  [['d','Storeroom','Lege eine +1/+1-Marke auf eine Kreatur.','Put a +1/+1 counter on target creature.','g'],['e','Dark Pool','Jeder Gegner verliert 1 Leben, du erhältst 1 Leben.','Each opponent loses 1 life and you gain 1 life.','g'],['f','Fungi Cavern','Eine Kreatur erhält −4/−0 bis zu deinem nächsten Zug.','Target creature gets −4/−0 until your next turn.','g']],
+  [['g','Temple of Dumathoin','Ziehe eine Karte.','Draw a card.','']]]},
+ tomb:{n:'Tomb of Annihilation',r:[
+  [['a','Trapped Entry','Jeder Spieler verliert 1 Leben.','Each player loses 1 life.','bc']],
+  [['b','Veils of Fear','Jeder Spieler verliert 2 Leben, außer er wirft eine Karte ab.','Each player loses 2 life unless they discard a card.','d'],['c','Oubliette','Wirf eine Karte ab und opfere ein Artefakt, eine Kreatur und ein Land.','Discard a card and sacrifice an artifact, a creature, and a land.','e']],
+  [['d','Sandfall Cell','Jeder Spieler verliert 2 Leben, außer er opfert ein Artefakt, eine Kreatur oder ein Land.','Each player loses 2 life unless they sacrifice an artifact, a creature, or a land.','e']],
+  [['e','Cradle of the Death God','Erzeuge einen 4/4 schwarzen Gott-Schrecken mit Todesberührung.','Create a 4/4 black God Horror creature token with deathtouch.','']]]},
+ mage:{n:'Dungeon of the Mad Mage',r:[
+  [['a','Yawning Portal','Du erhältst 1 Leben.','You gain 1 life.','b']],
+  [['b','Dungeon Level','Hellsicht 1.','Scry 1.','cd']],
+  [['c','Goblin Bazaar','Erzeuge einen Schatz.','Create a Treasure token.','e'],['d','Twisted Caverns','Eine Kreatur kann bis zu deinem nächsten Zug nicht angreifen.',"Target creature can't attack until your next turn.",'e']],
+  [['e','Lost Level','Hellsicht 2.','Scry 2.','fg']],
+  [['f','Runestone Caverns','Schicke die obersten zwei Karten deiner Bibliothek ins Exil. Du darfst sie spielen.','Exile the top two cards of your library. You may play them.','h'],['g',"Muiral's Graveyard",'Erzeuge zwei 1/1 schwarze Skelette.','Create two 1/1 black Skeleton creature tokens.','h']],
+  [['h','Deep Mines','Hellsicht 3.','Scry 3.','i']],
+  [['i',"Mad Wizard's Lair",'Ziehe drei Karten und zeige sie. Du darfst eine davon kostenlos wirken.','Draw three cards and reveal them. You may cast one of them without paying its mana cost.','']]]},
+ unter:{n:'Undercity',r:[
+  [['a','Secret Entrance','Suche ein Standardland, zeige es offen vor und nimm es auf die Hand. Dann mischen.','Search your library for a basic land card, reveal it, put it into your hand, then shuffle.','bc']],
+  [['b','Forge','Lege zwei +1/+1-Marken auf eine Kreatur.','Put two +1/+1 counters on target creature.','de'],['c','Lost Well','Hellsicht 2.','Scry 2.','ef']],
+  [['d','Trap!','Ein Spieler deiner Wahl verliert 5 Leben.','Target player loses 5 life.','g'],['e','Arena','Stachle eine Kreatur auf (Goad).','Goad target creature.','gh'],['f','Stash','Erzeuge einen Schatz.','Create a Treasure token.','h']],
+  [['g','Archives','Ziehe eine Karte.','Draw a card.','i'],['h','Catacombs','Erzeuge ein 4/1 schwarzes Skelett mit Bedrohlichkeit.','Create a 4/1 black Skeleton creature token with menace.','i']],
+  [['i','Throne of the Dead Three','Oberste 10 Karten aufdecken. Eine Kreatur davon mit drei +1/+1-Marken ins Spiel, Fluchsicher bis zu deinem nächsten Zug. Dann mischen.','Reveal the top ten cards. Put a creature among them onto the battlefield with three +1/+1 counters; it gains hexproof until your next turn. Shuffle.','']]]}};
+let dung=null; // offene Dungeon-Ansicht: {i, ini, wahl, hin}
+const raumVon=(d,id)=>{for(const[j,R]of DUNGEONS[d].r.entries())for(const q of R)if(q[0]===id)return{q,j}};
+const dgVon=i=>{const g=S.g;g.dg=g.dg||{};return g.dg[i]=g.dg[i]||{d:null,w:[],n:0}};
+const dgFertig=s=>!s.d||!raumVon(s.d,s.w[s.w.length-1]).q[4];
+function betreten(i,d,id,ohne){const s=dgVon(i);if(!ohne)merke();if(s.d!==d||dgFertig(s)){s.d=d;s.w=[]}s.w.push(id);S.opt.dungeon=true;const{q}=raumVon(d,id);notiz('v',i,0,q[1]+' ('+DUNGEONS[d].n+')');if(!q[4]){s.n++;toast(T('{0}: {1} abgeschlossen',nam(i),DUNGEONS[d].n))}neu()}
+function dungAuf(i,ini){gross=null;dung={i,ini:!!ini,wahl:false,hin:''};neu()}
+function initiativeNehmen(i){gross=null;const s=dgVon(i);dung={i,ini:1,hin:T('Initiative: nächsten Raum antippen')};if(!s.d||dgFertig(s)){dung.hin=T('Initiative: Undercity betreten');betreten(i,'unter','a',1)}else neu()}
+function dungBau(D,w,v){const i=dung.i,s=dgVon(i),g=S.g,en=S.lang==='en';
+ const ko=el('div','dk','<b>'+g.l[i]+'</b><span>'+esc(nam(i))+'</span>'),ru=el('button','',svg('pfeil')),x=el('button','zu',T('✕&nbsp; Schließen'));ru.setAttribute('aria-label',T('Rückgängig'));druck(ru,()=>rueck());druck(x,()=>{dung=null;neu()});if(zurueck.length)ko.append(ru);ko.append(x);D.append(ko);
+ const fuss=(t,f)=>{const u=el('div','dgfuss','<span>'+esc(T('Abgeschlossene Dungeons: {0}',s.n))+'</span>');const b=el('button','',t);druck(b,f);u.append(b);D.append(u)};
+ if(dung.wahl||!s.d){D.append(el('h4','dgh',esc(T('Welchen Dungeon betrittst du?'))));const L=el('div','dgw');for(const d in DUNGEONS){const b=el('button','dgk'+(d==='unter'?' unter':'')+(d==='unter'&&dung.ini?' kann':''),svg('dungeon')+'<b>'+esc(DUNGEONS[d].n)+'</b><span>'+esc(d==='unter'?T('nur mit Initiative'):T('{0} Räume',DUNGEONS[d].r.flat().length))+'</span>');druck(b,()=>{dung.wahl=false;dung.hin='';betreten(i,d,'a')});L.append(b)}D.append(L);if(s.d)fuss(T('Zurück'),()=>{dung.wahl=false;neu()});else fuss(T('Schließen'),()=>{dung=null;neu()});return}
+ const G=DUNGEONS[s.d],hier=s.w[s.w.length-1],fertig=dgFertig(s),nx=fertig?'':raumVon(s.d,hier).q[4];
+ D.append(el('h4','dgh','<b>'+esc(G.n)+'</b> · '+esc(dung.hin||(fertig?T('Abgeschlossen ✓'):T('Weitergehen: nächsten Raum antippen')))));
+ const K=el('div','dgkarte');D.append(K);fuss(T('Neuer Dungeon'),()=>{dung.wahl=true;neu()});
+ // hochkant: Reihen von oben nach unten; flache Fläche (seitlich sitzende Spieler): Reihen als Spalten von links nach rechts
+ const W=K.clientWidth,H=K.clientHeight,R=G.r.length,quer=W>H*1.25,lang=(quer?W:H)/R,kurz=quer?H:W,ab=Math.min(quer?22:26,Math.max(12,lang*(quer?.17:.22))),tief=lang-ab,P={},N='http://www.w3.org/2000/svg',L=document.createElementNS(N,'svg');L.setAttribute('class','linien');L.setAttribute('width',W);L.setAttribute('height',H);K.append(L);
+ G.r.forEach((row,j)=>{const k=row.length,breit=Math.min((kurz-(k-1)*8)/k,k===1?kurz*(quer?.94:.72):kurz);row.forEach((q,m)=>{const mitte=kurz/2+(m-(k-1)/2)*(breit+8),an=j*lang+ab/2,[x,y,bw,bh]=quer?[an,mitte-breit/2,tief,breit]:[mitte-breit/2,an,breit,tief],war=s.w.includes(q[0]),ist=q[0]===hier,kann=nx.includes(q[0]),fn=Math.max(10.5,Math.min(17,bh*.2,bw*.105)),ft=Math.max(9,Math.min(13.5,bh*.15,bw*.085));P[q[0]]={x,y,bw,bh};const b=el(kann?'button':'div','raum'+(war?' war':'')+(ist?' hier':'')+(kann?' kann':''),'<b style="font-size:'+fn+'px">'+esc(q[1])+'</b>'+(bh>34&&bw>70?'<span style="font-size:'+ft+'px">'+esc(en?q[3]:q[2])+'</span>':''));b.style.cssText+=`left:${x}px;top:${y}px;width:${bw}px;height:${bh}px`;if(kann){b.setAttribute('aria-label',T('Weiter in {0}',q[1]));druck(b,()=>{dung.hin='';betreten(i,s.d,q[0])})}else druck(b,()=>toast(q[1]+': '+(en?q[3]:q[2])));K.append(b)})});
+ for(const row of G.r)for(const q of row)for(const n of q[4]){const a=P[q[0]],b=P[n],p=document.createElementNS(N,'path'),wi=s.w.indexOf(q[0]),weg=wi>=0&&s.w[wi+1]===n,kann=q[0]===hier&&!fertig;let d;if(quer){const x1=a.x+a.bw,y1=a.y+a.bh/2,x2=b.x,y2=b.y+b.bh/2,h=(x2-x1)/2;d=`M${x1} ${y1}C${x1+h} ${y1} ${x2-h} ${y2} ${x2} ${y2}`}else{const x1=a.x+a.bw/2,y1=a.y+a.bh,x2=b.x+b.bw/2,y2=b.y,h=(y2-y1)/2;d=`M${x1} ${y1}C${x1} ${y1+h} ${x2} ${y2-h} ${x2} ${y2}`}p.setAttribute('d',d);if(weg)p.setAttribute('class','weg');else if(kann)p.setAttribute('class','kann');L.append(p)}}
